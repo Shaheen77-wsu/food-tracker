@@ -1,0 +1,21 @@
+<h1>Log Food</h1>
+
+<form method="POST">
+
+    <label>Food:</label>
+    <select name="food_id">
+        {% for food in foods %}
+            <option value="{{ food[0] }}">{{ food[1] }}</option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label>Quantity:</label>
+    <input type="number" name="quantity" value="1" step="1">
+
+    <br><br>
+
+    <button type="submit">Add</button>
+
+</form>
