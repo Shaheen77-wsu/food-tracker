@@ -1,161 +1,891 @@
+
+```html
 <!DOCTYPE html>
 <html>
+
 <head>
-    <title>Food Tracker</title>
+
+<title>Food Tracker</title>
+
+<style>
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background:#f4f6f8;
+    margin:0;
+    padding:30px;
+    color:#333;
+}
+
+
+.container {
+    max-width:900px;
+    margin:auto;
+}
+
+
+h1 {
+    text-align:center;
+    margin-bottom:15px;
+}
+
+
+.card {
+    background:white;
+    padding:25px;
+    margin-bottom:20px;
+    border-radius:15px;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+
+
+h2 {
+    margin-top:0;
+}
+
+
+input, select {
+
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    margin:5px;
+
+}
+
+
+button {
+
+    background:#4CAF50;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+
+}
+
+
+button:hover {
+
+    background:#43a047;
+
+}
+
+
+.settings-link {
+
+    display:block;
+    text-align:center;
+    margin-bottom:25px;
+
+}
+
+
+
+.progress-container {
+
+    background:#e9ecef;
+    height:22px;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:18px;
+
+}
+
+
+.progress-bar {
+
+    height:100%;
+    background:#4CAF50;
+    border-radius:20px;
+    transition:.5s;
+
+}
+
+
+.progress-label {
+
+    display:flex;
+    justify-content:space-between;
+    font-weight:bold;
+    margin-bottom:5px;
+
+}
+
+
+
+.stats {
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:15px;
+
+}
+
+
+.stat-box {
+
+    background:#f8fafc;
+    padding:15px;
+    border-radius:12px;
+    text-align:center;
+
+}
+
+
+.stat-number {
+
+    font-size:22px;
+    font-weight:bold;
+
+}
+
+
+.remaining {
+
+    background:#fff7e6;
+
+}
+
+
+/* Tooltips */
+
+.tooltip {
+
+    position:relative;
+    cursor:help;
+    display:inline-block;
+
+}
+
+
+.tooltip .tooltip-text {
+
+    visibility:hidden;
+    width:230px;
+
+    background:#333;
+    color:white;
+
+    padding:12px;
+
+    border-radius:10px;
+
+    position:absolute;
+    z-index:20;
+
+    bottom:125%;
+    left:50%;
+
+    transform:translateX(-50%);
+
+    opacity:0;
+    transition:.2s;
+
+    font-size:14px;
+    line-height:1.5;
+
+}
+
+
+.tooltip:hover .tooltip-text {
+
+    visibility:visible;
+    opacity:1;
+
+}
+
+
+
+li {
+
+    margin-bottom:12px;
+
+}
+
+
+a {
+
+    color:#e53935;
+    text-decoration:none;
+
+}
+
+
+
+.form-grid {
+
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+
+}
+
+.date-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 15px 0;
+}
+
+.date-nav a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.date-nav a:hover {
+    text-decoration: underline;
+}
+
+
+</style>
+
 </head>
+
+
 <body>
 
-<h1>Food Tracker</h1>
+
+<div class="container">
+
+
+<h1>🍎 Food Tracker</h1>
+
+
+<a class="settings-link" href="/settings">
+⚙️ Change Goals
+</a>
+
+
+
+
+<div class="card">
+
 
 <h2>Food Day</h2>
+
+
+<form method="GET">
+
+
+<input
+type="date"
+name="date"
+value="{{ selected_date }}"
+>
+
+
+<button>
+Load Day
+</button>
+
+
+</form>
+
+<div class="date-nav">
+
+    <a href="/?date={{ previous_date }}">◀ Previous</a>
+
+    <strong>{{ selected_date }}</strong>
+
+    <a href="/?date={{ next_date }}">Next ▶</a>
+
+</div>
+
+{% if day_locked %}
+
+    <div class="day-locked">
+        🔒 Day Locked
+
+        <form action="/unlock-day" method="POST">
+            <input
+                type="hidden"
+                name="log_date"
+                value="{{ selected_date }}"
+            >
+
+            <button type="submit">
+                🔓 Unlock Day
+            </button>
+        </form>
+    </div>
+
+{% else %}
+
+    <div class="day-open">
+        🔓 Day Open
+
+        <form action="/lock-day" method="POST">
+            <input
+                type="hidden"
+                name="log_date"
+                value="{{ selected_date }}"
+            >
+
+            <button type="submit">
+                🔒 Lock This Day
+            </button>
+        </form>
+    </div>
+
+{% endif %}
+
+
+</div>
+
+
+
+
+
+
+<div class="card">
+
+
+<h2>Today's Progress</h2>
+
+
+
+<div class="progress-label">
+<span>🔥 Calories</span>
+<span>{{ "%.0f"|format(total_calories) }} / {{ calorie_goal }}</span>
+</div>
+
+
+<div class="progress-container">
+<div class="progress-bar"
+style="width:{{ (total_calories / calorie_goal * 100) if total_calories < calorie_goal else 100 }}%;">
+</div>
+</div>
+
+
+
+
+<div class="progress-label">
+<span>💪 Protein</span>
+<span>{{ "%.0f"|format(total_protein) }} / {{ protein_goal }}g</span>
+</div>
+
+
+<div class="progress-container">
+<div class="progress-bar"
+style="width:{{ (total_protein / protein_goal * 100) if total_protein < protein_goal else 100 }}%;">
+</div>
+</div>
+
+
+
+
+<div class="progress-label">
+<span>🍞 Carbs</span>
+<span>{{ "%.0f"|format(total_carbs) }} / {{ carb_goal }}g</span>
+</div>
+
+
+<div class="progress-container">
+<div class="progress-bar"
+style="width:{{ (total_carbs / carb_goal * 100) if total_carbs < carb_goal else 100 }}%;">
+</div>
+</div>
+
+
+
+
+<div class="progress-label">
+<span>🥑 Fat</span>
+<span>{{ "%.0f"|format(total_fat) }} / {{ fat_goal }}g</span>
+</div>
+
+
+<div class="progress-container">
+<div class="progress-bar"
+style="width:{{ (total_fat / fat_goal * 100) if total_fat < fat_goal else 100 }}%;">
+</div>
+</div>
+
+
+
+
+<div class="progress-label">
+<span>🌾 Fiber</span>
+<span>{{ "%.0f"|format(total_fiber) }} / {{ fiber_goal }}g</span>
+</div>
+
+
+<div class="progress-container">
+<div class="progress-bar"
+style="width:{{ (total_fiber / fiber_goal * 100) if total_fiber < fiber_goal else 100 }}%;">
+</div>
+</div>
+
+<div class="progress-label">
+    <span>🍬 Sugar</span>
+    <span>{{ "%.0f"|format(total_sugar) }} / {{ sugar_goal }}g</span>
+    </div>
+    
+    
+    <div class="progress-container">
+    <div class="progress-bar"
+    style="width:{{ (total_sugar / sugar_goal * 100) if total_sugar < sugar_goal else 100 }}%;">
+    </div>
+    </div>
+
+
+
+</div>
+
+<div class="summary-card">
+    <h2>📅 Monthly Average</h2>
+
+    <p><strong>Based on {{ days_logged }} logged day{% if days_logged != 1 %}s{% endif %}</strong></p>
+
+    <div class="progress-item">
+        <span>Calories</span>
+        <progress value="{{ avg_calories }}" max="{{ calorie_goal }}"></progress>
+        <span>{{ avg_calories }} / {{ calorie_goal }}</span>
+    </div>
+
+    <div class="progress-item">
+        <span>Protein</span>
+        <progress value="{{ avg_protein }}" max="{{ protein_goal }}"></progress>
+        <span>{{ avg_protein }}g / {{ protein_goal }}g</span>
+    </div>
+
+    <div class="progress-item">
+        <span>Carbs</span>
+        <progress value="{{ avg_carbs }}" max="{{ carb_goal }}"></progress>
+        <span>{{ avg_carbs }}g / {{ carb_goal }}g</span>
+    </div>
+
+    <div class="progress-item">
+        <span>Fat</span>
+        <progress value="{{ avg_fat }}" max="{{ fat_goal }}"></progress>
+        <span>{{ avg_fat }}g / {{ fat_goal }}g</span>
+    </div>
+
+    <div class="progress-item">
+        <span>Fiber</span>
+        <progress value="{{ avg_fiber }}" max="{{ fiber_goal }}"></progress>
+        <span>{{ avg_fiber }}g / {{ fiber_goal }}g</span>
+    </div>
+
+    <div class="progress-item">
+        <span>Sugar</span>
+        <progress value="{{ avg_sugar }}" max="{{ sugar_goal }}"></progress>
+        <span>{{ avg_sugar }}g / {{ sugar_goal }}g</span>
+    </div>
+</div>
+
+
+
+
+
+
+
+<div class="card remaining">
+
+
+<h2>Remaining</h2>
+
+
+<div class="stats">
+
+
+<div class="stat-box">
+Calories
+<div class="stat-number">
+{{ "%.1f"|format(remaining_calories) }}
+</div>
+</div>
+
+
+<div class="stat-box">
+Protein
+<div class="stat-number">
+{{ "%.1f"|format(remaining_protein) }}g
+</div>
+</div>
+
+
+<div class="stat-box">
+Carbs
+<div class="stat-number">
+{{ "%.1f"|format(remaining_carbs) }}g
+</div>
+</div>
+
+
+<div class="stat-box">
+Fat
+<div class="stat-number">
+{{ "%.1f"|format(remaining_fat) }}g
+</div>
+</div>
+
+<div class="stat-box">
+    Fiber
+    <div class="stat-number">
+    {{ "%.1f"|format(remaining_fiber) }}g
+    </div>
+    </div>
+
+    <div class="stat-box">
+        Sugar
+        <div class="stat-number">
+        {{ "%.1f"|format(remaining_sugar) }}g
+        </div>
+        </div>
+
+
+</div>
+
+</div>
+
+
+
+<div class="card">
+
+    <h2>Log Food</h2>
+
+    {% if day_locked %}
+
+        <div class="locked-message">
+
+            <h3>🔒 Day Locked</h3>
+
+            <p>
+                This day is locked and no more foods can be added.
+            </p>
+
+            <form action="/unlock-day" method="POST">
+
+                <input
+                    type="hidden"
+                    name="log_date"
+                    value="{{ selected_date }}"
+                >
+
+                <button type="submit">
+                    🔓 Unlock Day
+                </button>
+
+            </form>
+
+        </div>
+
+    {% else %}
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="log_date"
+                value="{{ selected_date }}"
+            >
+
+            <select name="food_id">
+
+                {% for food in foods %}
+
+                <option value="{{ food[0] }}">
+                    {{ food[1] }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <input
+                type="number"
+                name="quantity"
+                value="1"
+                min="0.1"
+                step="0.1"
+            >
+
+            <button type="submit">
+                Add Food
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+
+
+
+
+
+
+
+
+<div class="card">
+
+
+<h2>Foods For {{ selected_date }}</h2>
+
+
+<ul>
+
+
+{% for food in today_foods %}
+
+
+<li>
+
+
+<span class="tooltip">
+
+{{ food[1] }} × {{ food[8] }}
+
+
+<span class="tooltip-text">
+
+Calories: {{ food[2] }}<br>
+Fat: {{ food[3] }}g<br>
+Carbs: {{ food[4] }}g<br>
+Fiber: {{ food[5] }}g<br>
+Sugar: {{ food[6] }}g<br>
+Protein: {{ food[7] }}g
+
+</span>
+
+
+</span>
+
+<a href="/move-food-up/{{ food[0] }}">
+    ⬆️
+    </a>
+    
+    <a href="/move-food-down/{{ food[0] }}">
+    ⬇️
+    </a>
+
+
+<a href="/delete-log/{{ food[0] }}">
+delete
+</a>
+
+
+</li>
+
+
+{% endfor %}
+
+
+</ul>
+
+
+</div>
+
+
+
+
+
+
+<div class="card">
+
+
+<h2>Food Library</h2>
 
 <form method="GET">
 
     <input
-        type="date"
-        name="date"
-        value="{{ selected_date }}"
+        type="text"
+        name="search"
+        placeholder="Search foods..."
+        value="{{ search }}"
     >
 
     <button type="submit">
-        Load Day
+        🔎 Search
     </button>
 
 </form>
 
-<hr>
 
-<h2>Today's Totals</h2>
 
-Calories: {{ "%.1f"|format(total_calories) }}<br>
-Fat: {{ "%.1f"|format(total_fat) }}g<br>
-Carbs: {{ "%.1f"|format(total_carbs) }}g<br>
-Fiber: {{ "%.1f"|format(total_fiber) }}g<br>
-Sugar: {{ "%.1f"|format(total_sugar) }}g<br>
-Protein: {{ "%.1f"|format(total_protein) }}g<br>
 
-<hr>
+<ul>
 
-<h2>Remaining</h2>
-
-Calories: {{ "%.1f"|format(remaining_calories) }}<br>
-Fat: {{ "%.1f"|format(remaining_fat) }}g<br>
-Carbs: {{ "%.1f"|format(remaining_carbs) }}g<br>
-Fiber: {{ "%.1f"|format(remaining_fiber) }}g<br>
-Sugar: {{ "%.1f"|format(remaining_sugar) }}g<br>
-Protein: {{ "%.1f"|format(remaining_protein) }}g<br>
-
-<hr>
-
-<h2>Log Food</h2>
-
-<form method="POST">
-
-    <input
-        type="hidden"
-        name="log_date"
-        value="{{ selected_date }}"
-    >
-
-    <select name="food_id">
-        {% for food in foods %}
-            <option value="{{ food[0] }}">
+    <button type="button" onclick="toggleRename()">
+        ✏️ Rename Food
+    </button>
+    
+    <div id="rename-section" style="display:none; margin-top:15px;">
+    
+        <select id="rename-food-select" onchange="updateRenameForm()">
+    
+            {% for food in foods %}
+    
+            <option
+                value="{{ food[0] }}"
+                data-name="{{ food[1] }}"
+            >
                 {{ food[1] }}
             </option>
-        {% endfor %}
-    </select>
+    
+            {% endfor %}
+    
+        </select>
+    
+        <form
+            id="rename-form"
+            method="POST"
+            style="display:inline;"
+        >
+    
+            <input
+                id="rename-input"
+                type="text"
+                name="name"
+            >
+    
+            <button type="submit">
+                Rename
+            </button>
+    
+        </form>
+    
+    </div>
 
-    <input
-        type="number"
-        name="quantity"
-        value="1"
-        min="0.1"
-        step="0.1">
 
-    <button type="submit">
-        Add
-    </button>
-
-</form>
-
-<hr>
-
-<h2>Foods For {{ selected_date }}</h2>
-
-<ul>
-{% for food in today_foods %}
-    <li>
-        {{ food[1] }} x {{ food[8] }}
-
-        <a href="/delete-log/{{ food[0] }}">
-            delete
-        </a>
-    </li>
-{% endfor %}
-</ul>
-
-<hr>
-
-<h2>Food Library</h2>
-
-<ul>
 {% for food in foods %}
-    <li>
-        {{ food[1] }}
 
-        <a href="/delete-food/{{ food[0] }}">
-            delete
-        </a>
-    </li>
+
+<li>
+
+
+<span class="tooltip">
+
+{{ food[1] }}
+
+
+<span class="tooltip-text">
+
+Calories: {{ food[2] }}<br>
+Fat: {{ food[3] }}g<br>
+Carbs: {{ food[4] }}g<br>
+Fiber: {{ food[5] }}g<br>
+Sugar: {{ food[6] }}g<br>
+Protein: {{ food[7] }}g
+
+</span>
+
+
+</span>
+
+
+
+
+<a href="/delete-food/{{ food[0] }}">
+delete
+</a>
+
+
+</li>
+
+
 {% endfor %}
+
+
 </ul>
 
-<hr>
+
+</div>
+
+
+
+
+
+
+<div class="card">
+
 
 <h2>Add New Food</h2>
 
+
 <form action="/add-food" method="POST">
 
-    Name:
-    <input type="text" name="name" required>
 
-    <br><br>
+<div class="form-grid">
 
-    Calories:
-    <input type="number" step="0.1" name="calories" required>
 
-    <br><br>
+<input placeholder="Name" type="text" name="name" required>
 
-    Fat:
-    <input type="number" step="0.1" name="fat" required>
+<input placeholder="Calories" type="number" name="calories" required>
 
-    <br><br>
+<input placeholder="Protein" type="number" step="0.1" name="protein" required>
 
-    Carbs:
-    <input type="number" step="0.1" name="carbs" required>
+<input placeholder="Carbs" type="number" step="0.1" name="carbs" required>
 
-    <br><br>
+<input placeholder="Fat" type="number" step="0.1" name="fat" required>
 
-    Fiber:
-    <input type="number" step="0.1" name="fiber" required>
+<input placeholder="Fiber" type="number" step="0.1" name="fiber" required>
 
-    <br><br>
+<input placeholder="Sugar" type="number" step="0.1" name="sugar" required>
 
-    Sugar:
-    <input type="number" step="0.1" name="sugar" required>
 
-    <br><br>
+</div>
 
-    Protein:
-    <input type="number" step="0.1" name="protein" required>
 
-    <br><br>
+<br>
 
-    <button type="submit">
-        Add Food
-    </button>
+
+<button>
+Add Food
+</button>
+
 
 </form>
 
+
+</div>
+
+
+
+</div>
+
+<script>
+
+    function toggleRename() {
+    
+        const section = document.getElementById("rename-section");
+    
+        if (section.style.display === "none") {
+            section.style.display = "block";
+            updateRenameForm();
+        } else {
+            section.style.display = "none";
+        }
+    
+    }
+    
+    
+    function updateRenameForm() {
+    
+        const select = document.getElementById("rename-food-select");
+    
+        const selectedOption =
+            select.options[select.selectedIndex];
+    
+        const foodId = selectedOption.value;
+        const foodName = selectedOption.dataset.name;
+    
+        document.getElementById("rename-input").value = foodName;
+    
+        document.getElementById("rename-form").action =
+            "/rename_food/" + foodId;
+    
+    }
+    
+    </script>
+
+
 </body>
+
 </html>
+```

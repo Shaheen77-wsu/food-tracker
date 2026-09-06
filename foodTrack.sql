@@ -5,14 +5,18 @@ CREATE TABLE IF NOT EXISTS foods (
     protein REAL NOT NULL,
     carbs REAL NOT NULL,
     fat REAL NOT NULL,
-    fiber REAL NOT NULL
+    fiber REAL NOT NULL,
+    sugar REAL NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS goals (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY CHECK(id = 1)
     calories_goal INTEGER NOT NULL,
     protein_goal REAL NOT NULL,
-    fiber_goal REAL NOT NULL
+    carbs_goal REAL NOT NULL,
+    fat_goal REAL NOT NULL,
+    fiber_goal REAL NOT NULL,
+    sugar_goal REAL NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS daily_log (
